@@ -7,7 +7,6 @@
 #include <cmath> 
 #include <random>
 
-// Softmax helper
 static std::vector<double> softmax(const std::vector<double>& xs, double temp){
     double m = *std::max_element(xs.begin(), xs.end());
     std::vector<double> e(xs.size());
@@ -22,10 +21,9 @@ static double eval(Individual& ind){
     return ind.fitness;
 }
 
-// A simple min-heap by fitness
 struct MinCmp {
     bool operator()(const Individual& a, const Individual& b) const {
-        return a.fitness > b.fitness; // min-heap
+        return a.fitness > b.fitness; 
     }
 };
 
@@ -55,7 +53,6 @@ static GAResult evolve_one(const GAParams& p, RNG& rng, const Individual* seedBe
         for (auto& ind : pop) heap.push(ind);
 
         while (true){
-            // snapshot stats
             std::vector<Individual> snapshot;
             snapshot.reserve(heap.size());
             auto heapCopy = heap;
@@ -74,7 +71,6 @@ static GAResult evolve_one(const GAParams& p, RNG& rng, const Individual* seedBe
                 if (imp < 0.01) break;
             }
 
-            // one generation = N remove/replace cycles
             for (int i=0;i<p.popSize;++i){
                 heap.pop();
                 const auto& p1 = snapshot[rng.randint(0,(int)snapshot.size()-1)];
@@ -87,14 +83,12 @@ static GAResult evolve_one(const GAParams& p, RNG& rng, const Individual* seedBe
             ++g;
         }
 
-        // Extract best
         while (!heap.empty()){
             const auto& x = heap.top();
             if (x.fitness > res.bestFitness){ res.bestFitness = x.fitness; res.best = x; }
             heap.pop();
         }
     } else {
-        // softmax selection mode
         while (true){
             std::vector<double> fits(pop.size());
             std::transform(pop.begin(), pop.end(), fits.begin(), [](const Individual& i){ return i.fitness; });
@@ -132,7 +126,6 @@ static GAResult evolve_one(const GAParams& p, RNG& rng, const Individual* seedBe
     return res;
 }
 
-// PUBLIC API — must match ga.hpp exactly (no namespace)
 GAResult evolve(const GAParams& p0){
     RNG rng;
     GAParams p = p0;
@@ -140,7 +133,6 @@ GAResult evolve(const GAParams& p0){
 
     if (!p.anneal) return bestRun;
 
-    // Anneal: halve lambda while best improves
     double prevBest = bestRun.bestFitness;
     Individual seed = bestRun.best;
 

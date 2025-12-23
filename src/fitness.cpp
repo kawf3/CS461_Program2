@@ -3,7 +3,7 @@
 #include <unordered_map>
 #include <string>
 #include <cmath>
-#include <algorithm> // std::find, std::sort
+#include <algorithm> 
 
 static double room_capacity_score(int need, int cap){
     if (cap < need) return -0.5;
@@ -15,7 +15,6 @@ static double room_capacity_score(int need, int cap){
 double schedule_fitness(const Individual& ind){
     const auto& chrom = ind.chromosome;
 
-    // Maps for collisions and facilitator loads
     std::unordered_map<std::string,int> byRoomTime;
     std::vector<std::unordered_map<int,int>> byFacTime(FACILITATORS.size());
     std::vector<int> totalByFac(FACILITATORS.size(),0);
@@ -24,7 +23,6 @@ double schedule_fitness(const Individual& ind){
         return std::to_string(roomIdx) + "#" + std::to_string(timeIdx);
     };
 
-    // Prepass: counts
     for (const auto& g : chrom){
         byRoomTime[keyRT(g.room, g.time)]++;
         byFacTime[g.facilitator][g.time]++;
@@ -33,15 +31,12 @@ double schedule_fitness(const Individual& ind){
 
     double total = 0.0;
 
-    // Base per-activity terms
     for (const auto& g : chrom){
         const auto& act  = ACTIVITIES[g.activity];
         const auto& room = ROOMS[g.room];
 
-        // Room capacity
         total += room_capacity_score(act.expected_enrollment, room.capacity);
 
-        // Facilitator match
         const auto& facName = FACILITATORS[g.facilitator];
         bool pref  = std::find(act.preferred.begin(), act.preferred.end(), facName) != act.preferred.end();
         bool other = std::find(act.other.begin(), act.other.end(), facName) != act.other.end();
@@ -49,21 +44,16 @@ double schedule_fitness(const Individual& ind){
         else if (other) total += 0.2;
         else total -= 0.1;
 
-        // Room/time collision
         if (byRoomTime[keyRT(g.room,g.time)] > 1) total -= 0.5;
 
-        // Facilitator per-slot rule
         int c = byFacTime[g.facilitator].at(g.time);
         if (c == 1) total += 0.2;
         if (c > 1)  total -= 0.2;
     }
 
-    // Facilitator daily totals
     for (size_t f=0; f<totalByFac.size(); ++f){
         int tot = totalByFac[f];
-        // >4 activities total → −0.5 applied per activity the facilitator oversees
         if (tot > 4) total -= 0.5 * tot;
-        // 1–2 total → −0.4 per activity, except Tyler exempt if total < 2
         if (tot >= 1 && tot <= 2){
             bool isTyler = (FACILITATORS[f] == "Tyler");
             if (!(isTyler && tot < 2)){
@@ -72,31 +62,27 @@ double schedule_fitness(const Individual& ind){
         }
     }
 
-    // Activity-specific adjustments
     auto timeOf = [&](const std::string& name)->int{
         int idx = ACT_INDEX.at(name);
-        return chrom[idx].time; // index 0..5
+        return chrom[idx].time; 
     };
     auto roomNameOf = [&](const std::string& name)->std::string{
         int idx = ACT_INDEX.at(name);
         return ROOMS[ chrom[idx].room ].name;
     };
 
-    // Helpers for pairs
     auto slotDiff = [&](const std::string& a, const std::string& b)->int{
         return std::abs(timeOf(a) - timeOf(b));
     };
 
-    // SLA100 A/B (strictly more than 4 hours apart)
     {
         int dt = slotDiff("SLA100A","SLA100B");
-        if (dt > 4) total += 0.5;  // changed from >= 4 to > 4
+        if (dt > 4) total += 0.5;  
         if (dt == 0) total -= 0.5;
     }
-    // SLA191 A/B (strictly more than 4 hours apart)
     {
         int dt = slotDiff("SLA191A","SLA191B");
-        if (dt > 4) total += 0.5;  // changed from >= 4 to > 4
+        if (dt > 4) total += 0.5;  
         if (dt == 0) total -= 0.5;
     }
 
@@ -110,10 +96,10 @@ double schedule_fitness(const Individual& ind){
         int dt = slotDiff(a,b);
         if (dt == 0) total -= 0.25;
         if (dt == 1){
-            total += 0.5;                 // consecutive bonus
-            rbPenaltyIfExactlyOneRB(a,b); // distance penalty if exactly one in Roman/Beach
+            total += 0.5;                 
+            rbPenaltyIfExactlyOneRB(a,b); 
         }
-        if (dt == 2) total += 0.25;       // one-hour-gap bonus
+        if (dt == 2) total += 0.25;       
     };
 
     handle101vs191("SLA191A","SLA100A");
@@ -121,9 +107,7 @@ double schedule_fitness(const Individual& ind){
     handle101vs191("SLA191B","SLA100A");
     handle101vs191("SLA191B","SLA100B");
 
-    // Facilitator consecutive-slot adjustments (same rules as 101/191 consecutive)
     for (size_t f = 0; f < FACILITATORS.size(); ++f) {
-        // collect (time, roomName) for this facilitator
         std::vector<std::pair<int,std::string>> slots;
         slots.reserve(totalByFac[f]);
         for (const auto& g : chrom) {

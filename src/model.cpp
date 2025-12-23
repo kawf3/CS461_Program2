@@ -1,6 +1,6 @@
 #include "model.hpp"
-#include <random>  // ensure we have this; MSVC is strict
-#include <chrono>  // (optional, you can remove if unused)
+#include <random> 
+#include <chrono>  
 
 RNG::RNG() : gen(std::mt19937{ std::random_device{}() }) {}
 int RNG::randint(int lo, int hi) {

@@ -6,7 +6,6 @@
 
 int main(int argc, char** argv){
     GAParams p;
-    // simple flags: --heap/--softmax, --pop N, --gens N, --lambda X, --anneal
     for (int i=1;i<argc;++i){
         std::string a = argv[i];
         if (a=="--heap") p.useHeap = true;

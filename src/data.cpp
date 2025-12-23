@@ -10,7 +10,6 @@ const std::vector<std::string> FACILITATORS = {
     "Lock","Glen","Banks","Richards","Shaw","Singer","Uther","Tyler","Numen","Zeldin"
 };
 
-// Using 10 activities (exclude SLA451)
 const std::vector<Activity> ACTIVITIES = {
     {"SLA100A",50, {"Glen","Lock","Banks","Zeldin"}, {"Numen","Richards"}},
     {"SLA100B",50, {"Glen","Lock","Banks","Zeldin"}, {"Numen","Richards"}},

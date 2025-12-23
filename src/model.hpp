@@ -4,22 +4,22 @@
 #include <string>
 
 struct Gene {
-    int activity;    // index into ACTIVITIES
-    int room;        // index into ROOMS
-    int time;        // index into TIMES (0..5)
-    int facilitator; // index into FACILITATORS
+    int activity;    
+    int room;        
+    int time;        
+    int facilitator; 
 };
 
 struct Individual {
-    std::vector<Gene> chromosome; // size = num activities
+    std::vector<Gene> chromosome; 
     double fitness = 0.0;
 };
 
 struct RNG {
     std::mt19937 gen;
     RNG();
-    int randint(int lo, int hi); // inclusive lo..hi
-    double rand01();             // [0,1)
+    int randint(int lo, int hi); 
+    double rand01();             
 };
 
 Individual random_individual(int numActivities, int numRooms, int numTimes, int numFacs, RNG& rng);
