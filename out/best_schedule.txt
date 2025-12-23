@@ -1,0 +1,13 @@
+Best fitness: 15.000
+
+Activity | Time | Room | Facilitator
+SLA100A | 12 PM | Loft 206 | Lock
+SLA100B | 2 PM | Loft 206 | Lock
+SLA191A | 1 PM | Loft 206 | Lock
+SLA191B | 11 AM | Loft 310 | Lock
+SLA201 | 12 PM | Beach 201 | Banks
+SLA291 | 1 PM | Beach 301 | Banks
+SLA303 | 11 AM | Beach 301 | Banks
+SLA304 | 1 PM | Slater 003 | Tyler
+SLA394 | 3 PM | Slater 003 | Tyler
+SLA449 | 2 PM | Frank 119 | Tyler
